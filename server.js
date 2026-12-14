@@ -47,7 +47,7 @@ const PI_SANDBOX = process.env.PI_SANDBOX !== "false";
 const PI_API_KEY = process.env.PI_API_KEY || "";
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
-const DB_PATH = path.join(ROOT, "data", "db.json");
+const DB_PATH = process.env.VERCEL ? "/tmp/db.json" : path.join(ROOT, "data", "db.json");
 const QUESTS_PATH = path.join(ROOT, "data", "quests.json");
 
 // ---------------------------------------------------------------------------
@@ -401,8 +401,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+if (require.main === module) server.listen(PORT, () => {
   console.log(`Quest Tracker running at http://localhost:${PORT}`);
   console.log(`Pi sandbox mode: ${PI_SANDBOX ? "ON (no real Pi moves)" : "OFF — production, real Pi!"}`);
   console.log(`Pi API key configured: ${PI_API_KEY ? "yes" : "no (auth verify + payment approval/completion run in sandbox-simulated mode)"}`);
 });
+module.exports = server;
